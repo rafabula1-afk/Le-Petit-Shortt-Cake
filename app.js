@@ -1884,9 +1884,6 @@
     checkoutForm.hidden = true;
     checkoutActions.hidden = true;
     checkoutSuccess.hidden = false;
-    state.checkout.waNotified = false;
-    const closeBtn = checkoutModal.querySelector('[data-close-modal]');
-    if (closeBtn) closeBtn.hidden = true;
 
     $("#successOrderNumber").textContent = order.number;
     const successNote = $("#successNote");
@@ -1897,8 +1894,6 @@
           : "Guardá este número. Ya recibimos tus capturas del pago; el equipo las verificará y te confirmará por WhatsApp.";
     }
     const successWa = $("#successWa");
-    const successClose = $("#successClose");
-    if (successClose) successClose.disabled = true;
     if (successWa) {
       const waUrl = window.__lastOrderWaUrl || "";
       if (waUrl) {
@@ -1907,9 +1902,6 @@
       } else {
         successWa.hidden = true;
         successWa.href = "#";
-        state.checkout.waNotified = true;
-        if (successClose) successClose.disabled = false;
-        if (closeBtn) closeBtn.hidden = false;
       }
     }
     burstConfetti(55);
@@ -2721,25 +2713,12 @@
       confirmOrder();
     });
     $("#successClose")?.addEventListener("click", () => {
-      if (!state.checkout.waNotified) {
-        showToast("Primero avisá al negocio por WhatsApp.");
-        return;
-      }
       const successWa = $("#successWa");
       if (successWa) {
         successWa.hidden = true;
         successWa.href = "#";
       }
-      const closeBtn = checkoutModal.querySelector('[data-close-modal]');
-      if (closeBtn) closeBtn.hidden = false;
       closeModal(checkoutModal);
-    });
-    $("#successWa")?.addEventListener("click", () => {
-      state.checkout.waNotified = true;
-      const successClose = $("#successClose");
-      if (successClose) successClose.disabled = false;
-      const closeBtn = checkoutModal.querySelector('[data-close-modal]');
-      if (closeBtn) closeBtn.hidden = false;
     });
 
     proofPreview?.addEventListener("click", (event) => {
