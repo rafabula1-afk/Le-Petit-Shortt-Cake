@@ -1473,7 +1473,7 @@
 
   async function openCheckout() {
     if (!state.cart.length) {
-      showToast("Tu carrito está vacío. Sumá un kit para continuar.");
+      showToast("Tu carrito está vacío. Suma una casita o un kit para empezar a armar tu pedido.");
       return;
     }
     closeCart();
@@ -1869,11 +1869,10 @@
         `Pago: ${methodLabel(order.payment.method)}\n` +
         `Total: Ref. ${Number(order.total || 0).toFixed(2)}${bsPart}\n` +
         `Items: ${waItems || "-"}`;
-      const waUrl = waLink(waMsg);
-      window.open(waUrl, "_blank", "noopener,noreferrer");
+      window.__lastOrderWaUrl = waLink(waMsg);
     } catch (waError) {
-      console.warn("No se pudo abrir WhatsApp", waError);
-      showToast("Pedido guardado. Si no se abrió WhatsApp, avisá al negocio manualmente.");
+      console.warn("No se pudo preparar WhatsApp", waError);
+      window.__lastOrderWaUrl = "";
     }
 
     clearCart();
@@ -1893,6 +1892,17 @@
         order.payment?.method === "efectivo"
           ? "Guardá este número. Coordinaremos el pago al recibir por WhatsApp."
           : "Guardá este número. Ya recibimos tus capturas del pago; el equipo las verificará y te confirmará por WhatsApp.";
+    }
+    const successWa = $("#successWa");
+    if (successWa) {
+      const waUrl = window.__lastOrderWaUrl || "";
+      if (waUrl) {
+        successWa.href = waUrl;
+        successWa.hidden = false;
+      } else {
+        successWa.hidden = true;
+        successWa.href = "#";
+      }
     }
     burstConfetti(55);
     checkoutCard.scrollTop = 0;
@@ -2702,7 +2712,14 @@
       if (!validateStep(2)) return;
       confirmOrder();
     });
-    $("#successClose")?.addEventListener("click", () => closeModal(checkoutModal));
+    $("#successClose")?.addEventListener("click", () => {
+      const successWa = $("#successWa");
+      if (successWa) {
+        successWa.hidden = true;
+        successWa.href = "#";
+      }
+      closeModal(checkoutModal);
+    });
 
     proofPreview?.addEventListener("click", (event) => {
       const removeButton = event.target.closest("[data-proof-remove]");
