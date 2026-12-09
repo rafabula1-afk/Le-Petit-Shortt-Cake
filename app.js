@@ -1895,14 +1895,7 @@
     }
     const successWa = $("#successWa");
     if (successWa) {
-      const waUrl = window.__lastOrderWaUrl || "";
-      if (waUrl) {
-        successWa.href = waUrl;
-        successWa.hidden = false;
-      } else {
-        successWa.hidden = true;
-        successWa.href = "#";
-      }
+      successWa.href = window.__lastOrderWaUrl || waLink("Hola! Quiero avisar sobre mi pedido " + (order?.number || "") + " en Le Petit Shortt Cake.");
     }
     burstConfetti(55);
     checkoutCard.scrollTop = 0;
@@ -2713,11 +2706,6 @@
       confirmOrder();
     });
     $("#successClose")?.addEventListener("click", () => {
-      const successWa = $("#successWa");
-      if (successWa) {
-        successWa.hidden = true;
-        successWa.href = "#";
-      }
       closeModal(checkoutModal);
     });
 
