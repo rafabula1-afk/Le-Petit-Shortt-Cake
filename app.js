@@ -1047,7 +1047,7 @@
         <div class="empty-cart">
           <svg aria-hidden="true"><use href="#i-cart"/></svg>
           <strong>Tu carrito está vacío</strong>
-          <p>Sumá una casita o un kit para empezar a armar tu pedido.</p>
+          <p>Suma una casita o un kit para empezar a armar tu pedido.</p>
           <a href="#catalogo" class="btn btn-ghost btn-sm" data-close-cart>Ver catálogo</a>
         </div>`;
       return;
@@ -2694,7 +2694,7 @@
           tomorrowCheck.setDate(tomorrowCheck.getDate() + 1);
           const minDate = tomorrowCheck.toISOString().slice(0, 10);
           if (dd.value < minDate) {
-            showToast("Solo podés elegir una fecha de entrega desde mañana en adelante.");
+            showToast("Solo puedes elegir una fecha de entrega desde mañana en adelante. Para pedidos de entrega inmediata, consultar disponibilidad.");
             dd.focus();
             return;
           }
