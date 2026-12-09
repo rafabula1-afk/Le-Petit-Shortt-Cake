@@ -1857,6 +1857,25 @@
       checkoutConfirm.disabled = false;
     }
 
+    try {
+      const waItems = (order.items || []).map((i) => `${i.qty}x ${i.name}`).join(", ");
+      const bsInfo = paymentAmountInfo();
+      const bsPart = bsInfo.totalBs ? ` / ${bsInfo.totalBs} Bs` : "";
+      const waMsg =
+        `Hola! Nuevo pedido ${order.number}\n` +
+        `Cliente: ${order.customer.name}\n` +
+        `WhatsApp: ${order.customer.phone}\n` +
+        `Entrega: ${order.deliveryDate} (${deliveryStatusLabel(order).toLowerCase()})\n` +
+        `Pago: ${methodLabel(order.payment.method)}\n` +
+        `Total: Ref. ${Number(order.total || 0).toFixed(2)}${bsPart}\n` +
+        `Items: ${waItems || "-"}`;
+      const waUrl = waLink(waMsg);
+      window.open(waUrl, "_blank", "noopener,noreferrer");
+    } catch (waError) {
+      console.warn("No se pudo abrir WhatsApp", waError);
+      showToast("Pedido guardado. Si no se abrió WhatsApp, avisá al negocio manualmente.");
+    }
+
     clearCart();
     showCheckoutSuccess(order);
   }
@@ -2656,6 +2675,21 @@
 
     checkoutNext?.addEventListener("click", () => {
       if (!validateStep(1)) return;
+      const form = $("#checkoutForm");
+      if (form) {
+        const dd = form.querySelector('[name="deliveryDate"]');
+        if (dd && dd.value) {
+          const tomorrowCheck = new Date();
+          tomorrowCheck.setHours(0, 0, 0, 0);
+          tomorrowCheck.setDate(tomorrowCheck.getDate() + 1);
+          const minDate = tomorrowCheck.toISOString().slice(0, 10);
+          if (dd.value < minDate) {
+            showToast("Solo podés elegir una fecha de entrega desde mañana en adelante.");
+            dd.focus();
+            return;
+          }
+        }
+      }
       setCheckoutStep(2);
     });
 
