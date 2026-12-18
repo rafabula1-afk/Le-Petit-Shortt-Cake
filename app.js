@@ -1705,7 +1705,15 @@
       const rows = itemsToRows(order.id, order.items);
       if (rows.length) {
         const { error: itemsError } = await supabase.from("orden_items").insert(rows);
-        if (itemsError) throw itemsError;
+        if (itemsError) {
+          // Limpieza best-effort: solo la orden recién creada (no toca pedidos existentes).
+          try {
+            await supabase.from("ordenes").delete().eq("id", order.id);
+          } catch (cleanupError) {
+            console.warn("No se pudo limpiar la orden incompleta", cleanupError);
+          }
+          throw itemsError;
+        }
       }
     } catch (error) {
       if (uploadedPaths.length) {
@@ -1850,7 +1858,16 @@
       await saveOrder(order);
     } catch (error) {
       console.error("No se pudo guardar el pedido", error);
-      showToast("No se pudo registrar el pedido. Revisá tu conexión e intentá de nuevo.");
+      const detail = error?.message || error?.details || "";
+      const isRls = error?.code === "42501" || /row-level security/i.test(detail);
+      const isNetwork = /failed to fetch|network|load failed/i.test(detail);
+      if (isRls) {
+        showToast("No se pudo registrar el pedido por un permiso de la base de datos. Avisá al administrador.");
+      } else if (isNetwork) {
+        showToast("No se pudo registrar el pedido. Revisá tu conexión e intentá de nuevo.");
+      } else {
+        showToast("No se pudo registrar el pedido. Intentá de nuevo en unos momentos.");
+      }
       return;
     } finally {
       state.checkout.submitting = false;
