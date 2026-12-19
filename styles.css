@@ -3321,8 +3321,16 @@ main section[id] {
 
 .success-note {
   max-width: 46ch;
-  margin: 0 auto 22px;
+  margin: 0 auto 18px;
   font-size: 0.9rem;
+}
+
+.success-wa-hint {
+  max-width: 48ch;
+  margin: 0 auto 18px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #9c5b76;
 }
 
 .success-actions {
@@ -3330,6 +3338,28 @@ main section[id] {
   flex-wrap: wrap;
   justify-content: center;
   gap: 10px;
+}
+
+#successClose.is-locked,
+#successClose:disabled {
+  background: #e9e2e6;
+  color: #9a8f95;
+  border: 1px solid #ddd3d8;
+  box-shadow: none;
+  opacity: 1;
+  filter: grayscale(1);
+  cursor: not-allowed;
+  pointer-events: none;
+  transform: none;
+  transition: none;
+}
+
+#successClose.is-locked:hover,
+#successClose:disabled:hover {
+  background: #e9e2e6;
+  color: #9a8f95;
+  box-shadow: none;
+  transform: none;
 }
 
 .summary-box {

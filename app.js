@@ -1396,6 +1396,7 @@
       rateSource: "tasa de respaldo",
       rateLoading: FX.useLiveRate !== false,
       customer: null,
+      waNotified: false,
     };
 
     const saved = loadJSON(KEYS.customer, {}) || {};
@@ -1422,6 +1423,19 @@
     checkoutForm.hidden = false;
     checkoutActions.hidden = false;
     checkoutSuccess.hidden = true;
+    const closeBtn = checkoutModal.querySelector('[data-close-modal]');
+    if (closeBtn) closeBtn.hidden = false;
+    const successClose = $("#successClose");
+    if (successClose) {
+      successClose.disabled = false;
+      successClose.classList.remove("is-locked");
+    }
+    const successWaHint = $("#successWaHint");
+    if (successWaHint) {
+      successWaHint.hidden = false;
+      successWaHint.textContent =
+        "Antes de seguir explorando, avísanos por WhatsApp para confirmar tu pedido.";
+    }
 
     renderOrderPreview();
     renderMethods();
@@ -1915,19 +1929,20 @@
     }
     const successWa = $("#successWa");
     const successClose = $("#successClose");
-    if (successClose) successClose.disabled = true;
+    const successWaHint = $("#successWaHint");
+    if (successClose) {
+      successClose.disabled = true;
+      successClose.classList.add("is-locked");
+    }
+    if (successWaHint) {
+      successWaHint.hidden = false;
+      successWaHint.textContent =
+        "Antes de seguir explorando, avísanos por WhatsApp para confirmar tu pedido.";
+    }
     if (successWa) {
-      const waUrl = window.__lastOrderWaUrl || "";
-      if (waUrl) {
-        successWa.href = waUrl;
-        successWa.hidden = false;
-      } else {
-        successWa.hidden = true;
-        successWa.href = "#";
-        state.checkout.waNotified = true;
-        if (successClose) successClose.disabled = false;
-        if (closeBtn) closeBtn.hidden = false;
-      }
+      const waUrl = window.__lastOrderWaUrl || waLink("Hola! Acabo de hacer un pedido en la web.");
+      successWa.href = waUrl;
+      successWa.hidden = false;
     }
     burstConfetti(55);
     checkoutCard.scrollTop = 0;
@@ -2520,7 +2535,16 @@
       const closer = event.target.closest("[data-close-modal]");
       if (closer) {
         const modal = closer.closest(".modal");
-        if (modal) closeModal(modal);
+        if (!modal) return;
+        if (modal.id === "checkoutModal" && !checkoutSuccess.hidden) {
+          showToast(
+            state.checkout.waNotified
+              ? "Usá el botón «Seguir explorando» para continuar."
+              : "Antes de seguir explorando, avísanos por WhatsApp."
+          );
+          return;
+        }
+        closeModal(modal);
         return;
       }
 
@@ -2692,6 +2716,14 @@
 
     document.addEventListener("keydown", (event) => {
       if (event.key !== "Escape") return;
+      if (checkoutModal.classList.contains("is-open") && !checkoutSuccess.hidden) {
+        showToast(
+          state.checkout.waNotified
+            ? "Usá el botón «Seguir explorando» para continuar."
+            : "Antes de seguir explorando, avísanos por WhatsApp."
+        );
+        return;
+      }
       const openModals = $$(".modal.is-open");
       if (openModals.length) {
         closeModal(openModals[openModals.length - 1]);
@@ -2739,24 +2771,23 @@
     });
     $("#successClose")?.addEventListener("click", () => {
       if (!state.checkout.waNotified) {
-        showToast("Primero avisá al negocio por WhatsApp.");
+        showToast("Antes de seguir explorando, avísanos por WhatsApp.");
         return;
       }
-      const successWa = $("#successWa");
-      if (successWa) {
-        successWa.hidden = true;
-        successWa.href = "#";
-      }
-      const closeBtn = checkoutModal.querySelector('[data-close-modal]');
-      if (closeBtn) closeBtn.hidden = false;
       closeModal(checkoutModal);
     });
     $("#successWa")?.addEventListener("click", () => {
       state.checkout.waNotified = true;
       const successClose = $("#successClose");
-      if (successClose) successClose.disabled = false;
-      const closeBtn = checkoutModal.querySelector('[data-close-modal]');
-      if (closeBtn) closeBtn.hidden = false;
+      if (successClose) {
+        successClose.disabled = false;
+        successClose.classList.remove("is-locked");
+      }
+      const successWaHint = $("#successWaHint");
+      if (successWaHint) {
+        successWaHint.textContent = "¡Gracias! Ya puedes seguir explorando.";
+      }
+      // La X se mantiene oculta en esta pantalla: solo se sale por "Seguir explorando".
     });
 
     proofPreview?.addEventListener("click", (event) => {
